@@ -1,0 +1,92 @@
+#######################################
+# OS / Editor files
+#######################################
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.bak
+.vscode/
+.idea/
+
+#######################################
+# Node.js Application
+#######################################
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dist/
+build/
+.env
+.env.*
+
+#######################################
+# Terraform
+#######################################
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+terraform.tfvars.json
+crash.log
+*.backup
+*.lock.hcl
+
+#######################################
+# AWS / Cloud credentials
+#######################################
+.aws/
+credentials
+config
+*.pem
+*.key
+
+#######################################
+# Docker
+#######################################
+*.log
+docker-compose.override.yml
+
+#######################################
+# Kubernetes / EKS
+#######################################
+kubeconfig
+kubeconfig*
+*.kubeconfig
+*.yaml.bak
+
+#######################################
+# Jenkins
+#######################################
+jenkins_home/
+*.jenkins
+jenkins-secrets/
+jenkins-creds.yaml
+
+#######################################
+# SonarQube
+#######################################
+.sonar/
+sonar-report/
+sonar-project.properties.bak
+
+#######################################
+# Prometheus
+#######################################
+prometheus-data/
+prometheus.yml.bak
+
+#######################################
+# Grafana
+#######################################
+grafana-data/
+grafana.db
+grafana.ini.bak
+
+#######################################
+# Logs & temporary files
+#######################################
+logs/
+tmp/
+*.tmp
