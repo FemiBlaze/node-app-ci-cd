@@ -1,4 +1,4 @@
-# node-app-ci-cd 🚀
+# node-app-ci-cd
 
 End-to-End DevSecOps CI/CD Pipeline using Jenkins, Docker, AWS EKS, Terraform, SonarQube, Snyk, Prometheus, and Grafana.
 
@@ -6,13 +6,12 @@ End-to-End DevSecOps CI/CD Pipeline using Jenkins, Docker, AWS EKS, Terraform, S
 
 ## 📌 Project Overview
 
-This project demonstrates a production-style DevSecOps pipeline where:
+The Jenkins pipeline automates the build, containerization, and deployment of a Node.js application.  
+The application is packaged as a Docker image, securely pushed to Amazon ECR, and deployed to a Kubernetes (EKS) cluster using predefined manifests.
 
-- Code is scanned for quality and security
-- Containers are built and scanned
-- Images are securely stored in AWS ECR
-- Applications are deployed to Kubernetes (EKS)
-- Monitoring is enabled using Prometheus & Grafana
+Before deployment, the pipeline incorporates **Snyk** security scanning to identify vulnerabilities in both the application dependencies and container image, ensuring that only secure artifacts are released.
+
+The deployment process also includes the installation of Prometheus and Grafana monitoring via Helm to provide observability and operational insight into the Kubernetes cluster.
 
 ---
 
@@ -35,8 +34,8 @@ GitHub → Jenkins → SonarQube → Docker → Snyk → AWS ECR → Kubernetes 
 - Snyk container vulnerability blocking (HIGH and CRITICAL)
 - Continuous container vulnerability monitoring with Snyk
 
-> Note: SonarQube Quality Gates are enforced in the Jenkins pipeline.
-> A screenshot was not captured during the final successful run, but the
+> **Note:** SonarQube Quality Gates are enforced in the Jenkins pipeline.  
+> A screenshot was not captured during the final successful run, but the  
 > Quality Gate stage is implemented and blocks the pipeline on failure.
 
 ---
@@ -51,7 +50,7 @@ due to VPC CNI pod density limits, resulting in dashboards displaying **“No da
 
 This behavior is expected on resource-constrained clusters.  
 In a production setup, this would be resolved by scaling node capacity or  
-reducing monitoring component footprint.
+reducing the monitoring component footprint.
 
 ---
 
