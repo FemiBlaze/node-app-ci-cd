@@ -1,0 +1,111 @@
+pipeline {
+  agent any
+
+  environment {
+    SONAR_TOKEN = credentials('sonarqube-token')
+    SNYK_TOKEN  = credentials('snyk-token')
+  }
+
+  stages {
+
+    /* =========================
+       STAGE 1 — CHECKOUT CODE
+       ========================= */
+    stage('Checkout Code') {
+      steps {
+        git 'https://github.com/FemiBlaze/node-app-ci-cd.git'
+      }
+    }
+
+    /* =========================
+       STAGE 2 — SONARQUBE SCAN
+       ========================= */
+    stage('SonarQube Code Analysis') {
+      steps {
+        withSonarQubeEnv('SonarQube') {
+          sh '''
+          sonar-scanner \
+            -Dsonar.projectKey=node-app-ci-cd \
+            -Dsonar.sources=app \
+            -Dsonar.host.url=http://localhost:9000 \
+            -Dsonar.login=$SONAR_TOKEN
+          '''
+        }
+      }
+    }
+
+    /* =========================
+       STAGE 3 — QUALITY GATE
+       ========================= */
+    stage('SonarQube Quality Gate') {
+      steps {
+        timeout(time: 5, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
+        }
+      }
+    }
+
+    /* =========================
+       STAGE 4 — BUILD DOCKER IMAGE
+       ========================= */
+    stage('Build Docker Image') {
+      steps {
+        sh 'docker build -t node-app:latest -f docker/Dockerfile .'
+      }
+    }
+
+    /* =========================
+       STAGE 5 — SNYK BLOCKING SCAN
+       ========================= */
+    stage('Snyk Container Scan') {
+      steps {
+        sh '''
+        snyk auth $SNYK_TOKEN
+        snyk container test node-app:latest --severity-threshold=high
+        '''
+      }
+    }
+
+    /* =========================
+       STAGE 6 — SNYK CONTINUOUS MONITORING
+       ========================= */
+    stage('Snyk Continuous Monitoring') {
+      steps {
+        sh '''
+        snyk auth $SNYK_TOKEN
+        snyk container monitor node-app:latest \
+          --project-name=node-app-ci-cd \
+          --tags=env=demo,team=devops,project=node-app
+        '''
+      }
+    }
+
+    /* =========================
+       STAGE 7 — PUSH IMAGE TO ECR
+       ========================= */
+    stage('Push Image to ECR') {
+      steps {
+        sh '''
+        aws ecr get-login-password --region us-east-1 | \
+        docker login --username AWS --password-stdin <ECR_URL>
+
+        docker tag node-app:latest <ECR_URL>/node-app:latest
+        docker push <ECR_URL>/node-app:latest
+        '''
+      }
+    }
+
+    /* =========================
+       STAGE 8 — DEPLOY TO KUBERNETES
+       ========================= */
+    stage('Deploy to Kubernetes') {
+      steps {
+        sh 'kubectl apply -f k8s/'
+      }
+    }
+
+  }
+}
+
+
+
